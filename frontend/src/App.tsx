@@ -1,9 +1,10 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Link, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './AuthProvider';
 import { RequireAuth } from './RequireAuth';
 import { AppShell } from './AppShell';
-import { PageLoading } from './ui';
+import { Brand, PageLoading } from './ui';
+import { useAuth } from './auth-context';
 import './App.css';
 
 const Login = lazy(() => import('./Login').then(module => ({ default: module.Login })));
@@ -22,6 +23,17 @@ const AccountWelcome = lazy(() => import('./AccountRecovery').then(module => ({ 
 const MyApplications = lazy(() => import('./Collaboration').then(module => ({ default: module.MyApplications })));
 const ProjectApplicants = lazy(() => import('./Collaboration').then(module => ({ default: module.ProjectApplicants })));
 const ProjectTeam = lazy(() => import('./Collaboration').then(module => ({ default: module.ProjectTeam })));
+
+function NotFound() {
+    const { session, loading } = useAuth();
+    if (loading) return <PageLoading />;
+    return <div className="account-page"><header><Brand linked={false} /></header>
+        <main className="login-card"><p className="eyebrow">404</p><h1>Page not found</h1>
+            <p>This link may be incorrect or the page may have moved.</p>
+            <Link className="button button-primary" to={session ? '/main' : '/'}>{session ? 'Discover projects' : 'Return to log in'}</Link>
+        </main>
+    </div>;
+}
 
 function App() {
     return (
@@ -49,6 +61,7 @@ function App() {
                             <Route path='/projects/:projectId' element={<ProjectDetail/>}/>
                           </Route>
                         </Route>
+                        <Route path='*' element={<NotFound/>}/>
                     </Routes>
                 </Suspense>
             </BrowserRouter>
