@@ -43,11 +43,11 @@ See the [API contract](../docs/backend-api-contract.md).
 
 Run `npm test`, `npm run lint`, and `npm run build`.
 
-Vercel uses `frontend/` as the project root and currently tracks `backend` for
-production. Automatic builds from `backend` are disabled in `vercel.json`, so
-publishing is a separate step. The final release will move tracking to `main`.
+Vercel uses `frontend/` as the project root and `main` as the production branch.
+Automatic builds from `backend` are disabled in `vercel.json`; publish the tested
+release by merging to `main` after the API and database are ready.
 Deep links are rewritten to `index.html`.
 
 In Supabase Auth, allow `/auth/callback` and `/reset-password` on each frontend
-origin you use. Verify real email delivery and both redirects before release.
-The hosted API may need updating before the newer screens work online.
+origin you use. The semester demo uses prepared accounts; public confirmation and
+recovery email delivery need a custom SMTP provider and are outside the demo scope.

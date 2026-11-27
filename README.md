@@ -9,7 +9,9 @@ profiles, project search and recommendations, applications, teams, and milestone
 [Frontend](https://project-hub-client-hazel.vercel.app/) ·
 [Hosted API docs](https://project-hub-api-ruby.vercel.app/docs)
 
-These guides describe the `backend` branch. Hosted apps may run older commits.
+Frontend and API deploy separately from `main`, using `frontend/` and `backend/`.
+The semester demo uses prepared accounts. Public signup confirmation and password
+recovery email delivery are outside the demo scope.
 
 ## Run locally
 
