@@ -14,8 +14,9 @@ class ApplicationCreate(BaseModel):
 
 
 class ApplicationDecision(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     status: Literal[ApplicationStatus.ACCEPTED, ApplicationStatus.REJECTED]
+    note: str | None = Field(default=None, max_length=1000)
 
 
 class ProjectSummary(BaseModel):
@@ -31,6 +32,7 @@ class ApplicationResponse(BaseModel):
     project: ProjectSummary
     applicant: ProjectOwner
     message: str | None
+    decision_note: str | None
     status: ApplicationStatus
     created_at: datetime
     updated_at: datetime

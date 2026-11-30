@@ -23,6 +23,8 @@ const AccountWelcome = lazy(() => import('./AccountRecovery').then(module => ({ 
 const MyApplications = lazy(() => import('./Collaboration').then(module => ({ default: module.MyApplications })));
 const ProjectApplicants = lazy(() => import('./Collaboration').then(module => ({ default: module.ProjectApplicants })));
 const ProjectTeam = lazy(() => import('./Collaboration').then(module => ({ default: module.ProjectTeam })));
+const Notifications = lazy(() => import('./Notifications').then(module => ({ default: module.Notifications })));
+const ProjectTasks = lazy(() => import('./Tasks').then(module => ({ default: module.ProjectTasks })));
 
 function NotFound() {
     const { session, loading } = useAuth();
@@ -52,6 +54,8 @@ function App() {
                             <Route path='/profile' element={<Profile/>}/>
                             <Route path='/my-applications' element={<MyApplications/>}/>
                             <Route path='/my-teams' element={<MyTeams/>}/>
+                            <Route path='/notifications' element={<Notifications/>}/>
+                            <Route path='/projects/:projectId/tasks' element={<ProjectTasks/>}/>
                             <Route path='/projects/:projectId/applications' element={<ProjectApplicants/>}/>
                             <Route path='/projects/:projectId/milestones' element={<ProjectMilestones/>}/>
                             <Route path='/projects/:projectId/team' element={<ProjectTeam/>}/>

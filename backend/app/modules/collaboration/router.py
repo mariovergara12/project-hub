@@ -137,7 +137,7 @@ def decide(
     session: DatabaseSession,
 ):
     """Owner-only accept/reject. Acceptance and capacity check share the project lock."""
-    return perform(service.decide, session, user_id, application_id, changes.status)
+    return perform(service.decide, session, user_id, application_id, changes.status, changes.note)
 
 
 @router.get("/projects/{project_id}/members", response_model=MemberPage)

@@ -43,6 +43,11 @@ Progress counts every milestone, even when the list is filtered or paginated.
 Completed and archived projects allow milestone reads but no changes.
 Leaving or removal ends milestone access, even if application history says accepted.
 
+## Tasks
+
+The task manager is separate from milestones. Owners create and assign tasks;
+assignees update their own status. Team members receive private in-app notifications.
+
 ## Database release
 
 Review and apply these migrations in order before releasing the updated API:
@@ -51,6 +56,7 @@ Review and apply these migrations in order before releasing the updated API:
 | --- | --- |
 | `71d9cfa35335` | Add private faculty audit records. |
 | `9eb18a4d2620` | Add missing owner memberships to existing projects. |
+| `aaef97c6758b` | Add assigned tasks, private notifications, and rejection notes. |
 
 The owner backfill preserves existing memberships and joining dates. It stops
 without changes if adding an owner would exceed capacity; review those projects

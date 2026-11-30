@@ -106,6 +106,20 @@ it('validates new signup passwords and provides an explicit confirmation callbac
     expect(mocks.signup).toHaveBeenCalledExactlyOnceWith({ email: 'student@example.com', password: 'long-password', options: { emailRedirectTo: `${window.location.origin}/auth/callback` } });
     expect(screen.getByRole('status').textContent).toContain('Check your email');
 });
+it('continues immediate demo signup to onboarding without requesting email confirmation', async () => {
+    mocks.signup.mockImplementation(async () => {
+        const session = { user: { id: 'new-demo-account' } };
+        mocks.auth.mockReturnValue({ session, loading: false, recovery: false });
+        return { data: { session }, error: null };
+    });
+    show(<Login />); const user = userEvent.setup();
+    await user.type(screen.getByLabelText('Email'), 'new-student@example.com');
+    await user.type(screen.getByLabelText('Password'), 'long-demo-password');
+    await user.click(screen.getByRole('button', { name: 'Sign Up' }));
+    expect(await screen.findByRole('heading', { name: 'Welcome route' })).toBeTruthy();
+    expect(screen.queryByText(/Check your email/)).toBeNull();
+    expect(mocks.signup).toHaveBeenCalledOnce();
+});
 it('persists recovery intent across refresh events and clears it on account switch', async () => {
     let notify!: (event: string, session: unknown) => void;
     mocks.changed.mockImplementation(callback => { notify = callback; return { data: { subscription: { unsubscribe: vi.fn() } } }; });

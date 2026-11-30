@@ -2,11 +2,11 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import Application, Membership, Project, User
+from app.models import Application, Membership, Project, ProjectTask, User
 from app.models.enums import ApplicationStatus, ProjectStatus
 from app.modules.collaboration import repository
 from app.modules.collaboration.schemas import (
@@ -21,6 +21,7 @@ from app.modules.collaboration.schemas import (
     ProjectSummary,
     RemovalResponse,
 )
+from app.modules.notifications.events import notify
 from app.modules.projects import repository as projects
 from app.modules.projects.schemas import ProjectOwner
 from app.modules.projects.service import project_response
@@ -87,6 +88,7 @@ def application_response(value: Application) -> ApplicationResponse:
         project=ProjectSummary.model_validate(value.project),
         applicant=public_user(value.applicant),
         message=value.message,
+        decision_note=value.decision_note,
         status=value.status,
         created_at=value.created_at,
         updated_at=value.updated_at,
@@ -127,6 +129,8 @@ def submit(
     session: Session, user_id: UUID, project_id: UUID, changes: ApplicationCreate
 ) -> tuple[ApplicationResponse, bool]:
     with transaction(session):
+        project = visible_project(session, user_id, project_id)
+        repository.lock_users(session, {user_id, project.owner_id})
         get_or_create_user(session, user_id)
         project = visible_project(session, user_id, project_id, lock=True)
         if project.owner_id == user_id:
@@ -147,7 +151,16 @@ def submit(
             session.add(value)
         value.message = changes.message
         value.status = ApplicationStatus.PENDING
+        value.decision_note = None
         session.flush()
+        notify(
+            session,
+            project.owner_id,
+            project.id,
+            kind="application_received",
+            title="New project application",
+            message=f"You received an application for {project.title}.",
+        )
         return response(session, value.id), created
 
 
@@ -177,8 +190,13 @@ def withdraw(session: Session, user_id: UUID, application_id: UUID) -> Applicati
 
 
 def decide(
-    session: Session, user_id: UUID, application_id: UUID, status: ApplicationStatus
+    session: Session,
+    user_id: UUID,
+    application_id: UUID,
+    status: ApplicationStatus,
+    note: str | None = None,
 ) -> ApplicationResponse:
+    status = ApplicationStatus(status)
     with transaction(session):
         metadata = hint(session, user_id, application_id)
         if metadata.owner_id != user_id:
@@ -205,6 +223,20 @@ def decide(
                 raise CollaborationError(409, "Applicant is already a member")
             session.add(Membership(project_id=project.id, user_id=value.applicant_id))
         value.status = status
+        value.decision_note = (note or None) if status == ApplicationStatus.REJECTED else None
+        notify(
+            session,
+            value.applicant_id,
+            project.id,
+            kind=f"application_{status.value}",
+            title="You're on the team!"
+            if status == ApplicationStatus.ACCEPTED
+            else "An update on your application",
+            message=(
+                f"Your application to {project.title} was {status.value}. "
+                "Open your applications to view the decision."
+            ),
+        )
         session.flush()
         return response(session, application_id)
 
@@ -296,4 +328,10 @@ def remove_member(
         if project.status == ProjectStatus.ARCHIVED:
             raise CollaborationError(409, "Archived projects are read-only")
         removed = repository.remove_member(session, project_id, target_id)
+        if removed:
+            session.execute(
+                update(ProjectTask)
+                .where(ProjectTask.project_id == project_id, ProjectTask.assignee_id == target_id)
+                .values(assignee_id=None)
+            )
         return RemovalResponse(project_id=project_id, user_id=target_id, removed=removed)

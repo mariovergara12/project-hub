@@ -24,7 +24,7 @@ export function MyTeams() {
         {teams.data?.items.length === 0 && <EmptyState title={params.has('status') ? 'No teams with this status' : 'Find your next team'} description="Accepted applications appear here while you’re a member. Your own projects appear here too."><Link className="button" to="/main">Explore projects</Link></EmptyState>}
         <div className="project-cards">{teams.data?.items.map(item => <div className="team-project" key={item.project.id}>
             <p className="team-role">{item.is_owner ? 'Project owner' : 'Team member'}{item.joined_at && ` · Joined ${new Date(item.joined_at).toLocaleDateString()}`}</p>
-            <ProjectCard project={item.project}><Link to={`/projects/${item.project.id}/team`}>View team</Link></ProjectCard>
+            <ProjectCard project={item.project}><Link to={`/projects/${item.project.id}/team`}>View team</Link><Link to={`/projects/${item.project.id}/tasks`}>Task manager</Link></ProjectCard>
         </div>)}</div>
         {teams.data && <nav className="pagination" aria-label="Team pages">{params.has('cursor') && <button onClick={() => page()}>First page</button>}{teams.data.next_cursor && <button onClick={() => page(teams.data!.next_cursor!)}>Next page</button>}</nav>}
     </main>;

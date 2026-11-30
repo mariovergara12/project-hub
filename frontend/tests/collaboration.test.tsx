@@ -42,6 +42,19 @@ function view(path: string, value = project) {
 }
 beforeEach(() => { vi.resetAllMocks(); HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) { this.open = true; }); HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) { this.open = false; }); setup(); });
 afterEach(cleanup);
+it('presents a polite rejection notice with the owner note and another discovery path', () => {
+    setup({current:{...application,status:'rejected',decision_note:'We have filled the remaining design role.'}});view('/projects/project-a');
+    expect(screen.getByRole('heading',{name:'Thank you for applying'})).toBeTruthy();
+    expect(screen.getByText('We have filled the remaining design role.')).toBeTruthy();
+    expect(screen.getByRole('link',{name:'Explore other projects'}).getAttribute('href')).toBe('/main');
+    expect(screen.queryByRole('button',{name:/Apply|Resubmit/})).toBeNull();
+});
+it('lets the owner send an optional note with the final rejection', async () => {
+    mocks.patch.mockResolvedValue({...application,status:'rejected'});view('/projects/project-a/applications');const user=userEvent.setup();
+    await user.click(screen.getByRole('button',{name:'Reject Noah'}));await user.type(screen.getByLabelText('A note for the applicant (optional)'),'  We have filled this role.  ');
+    await user.click(screen.getByRole('button',{name:'Confirm rejection'}));
+    expect(mocks.patch).toHaveBeenCalledExactlyOnceWith('/applications/app-a/decision',{status:'rejected',note:'We have filled this role.'},expect.any(AbortSignal));
+});
 it('submits only the message and refreshes the saved application', async () => {
     mocks.post.mockResolvedValue(application);
     view('/projects/project-a');
@@ -176,7 +189,7 @@ it('requires confirmation before a final rejection and keeps failures retryable'
     await userEvent.setup().click(screen.getByRole('button', { name: 'Reject Noah' }));
     expect(mocks.patch).not.toHaveBeenCalled();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Confirm rejection' }));
-    expect(mocks.patch).toHaveBeenCalledWith('/applications/app-a/decision', { status: 'rejected' }, expect.any(AbortSignal));
+    expect(mocks.patch).toHaveBeenCalledWith('/applications/app-a/decision', { status: 'rejected', note: null }, expect.any(AbortSignal));
     expect(screen.getByRole('dialog').textContent).toContain('Could not save decision');
     expect(screen.getAllByRole('alert')).toHaveLength(1);
     expect(mocks.reload).not.toHaveBeenCalled();

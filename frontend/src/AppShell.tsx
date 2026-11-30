@@ -6,6 +6,7 @@ import { useResource } from './use-resource';
 import { Brand, Icon, PageLoading } from './ui';
 import type { Page, Project } from './types';
 
+const NotificationBell = lazy(() => import('./NotificationBell').then(module => ({default:module.NotificationBell})));
 const ProjectSearch = lazy(() => import('./ProjectSearch').then(module => ({ default: module.ProjectSearch })));
 function Modal({ label, className = '', close, children }: { label: string; className?: string; close: () => void; children: ReactNode }) {
     const dialog = useRef<HTMLDialogElement>(null);
@@ -27,6 +28,7 @@ function SidebarContent({ compact, toggleCompact, openSearch, navigate }: { comp
             <NavLink to="/my-projects" aria-label="My projects" title="My projects" onClick={navigate}><Icon name="folder" /><span>My projects</span></NavLink>
             <NavLink to="/my-applications" aria-label="Applications" title="Applications" onClick={navigate}><Icon name="send" /><span>Applications</span></NavLink>
             <NavLink to="/my-teams" aria-label="My teams" title="My teams" onClick={navigate}><Icon name="team" /><span>My teams</span></NavLink>
+            <NavLink to="/notifications" aria-label="Notifications" title="Notifications" onClick={navigate}><Icon name="bell" /><span>Notifications</span></NavLink>
             <p className="sidebar-section-label">Build</p>
             <NavLink to="/projects/new" aria-label="Create a project" title="Create a project" onClick={navigate}><Icon name="plus" /><span>Create a project</span></NavLink>
             <NavLink to="/profile" aria-label="Your profile" title="Your profile" onClick={navigate}><Icon name="user" /><span>Your profile</span></NavLink>
@@ -64,10 +66,10 @@ export function AppShell() {
         navigate(`/main${params.size ? `?${params}` : ''}`);
     }
     function openSearch() { setMobileOpen(false); setSearchOpen(true); }
-    const context = pathname === '/main' ? 'Discover projects' : pathname === '/profile' ? 'Your profile' : pathname === '/my-projects' ? 'My projects' : pathname === '/my-teams' ? 'My teams' : pathname === '/my-applications' ? 'Applications' : pathname === '/projects/new' ? 'Create a project' : 'Project workspace';
+    const context = pathname === '/notifications' ? 'Notifications' : pathname.endsWith('/tasks') ? 'Task manager' : pathname === '/main' ? 'Discover projects' : pathname === '/profile' ? 'Your profile' : pathname === '/my-projects' ? 'My projects' : pathname === '/my-teams' ? 'My teams' : pathname === '/my-applications' ? 'Applications' : pathname === '/projects/new' ? 'Create a project' : 'Project workspace';
     return <div className={`app-shell ${compact ? 'sidebar-is-compact' : ''}`}>
         <a href="#page-content" className="skip-link">Skip to content</a>
-        <header className="dashboard-topbar"><div className="dashboard-brand"><Brand /></div><button className="mobile-nav-toggle" aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}><Icon name="menu" /></button><div className="dashboard-breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>{context}</strong></div><div className="topbar-actions"><Link className="button button-primary" to="/projects/new" aria-label="Create project"><Icon name="plus" /><span>Create project</span></Link><Link className="profile-shortcut" to="/profile" aria-label="Your profile"><Icon name="user" /></Link></div></header>
+        <header className="dashboard-topbar"><div className="dashboard-brand"><Brand /></div><button className="mobile-nav-toggle" aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}><Icon name="menu" /></button><div className="dashboard-breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>{context}</strong></div><div className="topbar-actions"><Suspense fallback={<Link className="notification-shortcut" to="/notifications" aria-label="Notifications"><Icon name="bell" /></Link>}><NotificationBell /></Suspense><Link className="button button-primary" to="/projects/new" aria-label="Create project"><Icon name="plus" /><span>Create project</span></Link><Link className="profile-shortcut" to="/profile" aria-label="Your profile"><Icon name="user" /></Link></div></header>
         <aside className="dashboard-sidebar" aria-label="Workspace sidebar"><SidebarContent compact={compact} toggleCompact={() => setCompact(value => !value)} openSearch={openSearch} /></aside>
         <div className="dashboard-workspace"><div id="page-content" tabIndex={-1}><Suspense fallback={<main className="app-page"><PageLoading /></main>}><Outlet /></Suspense></div><footer className="site-footer"><span>Project Hub · Campus collaboration</span><Link to="/profile">Manage your profile <Icon name="arrow" /></Link></footer></div>
         {mobileOpen && <Modal label="Workspace navigation" className="mobile-navigation-dialog" close={() => setMobileOpen(false)}><div className="mobile-sidebar-header"><Brand /><button aria-label="Close navigation" onClick={() => setMobileOpen(false)}><Icon name="close" /></button></div><SidebarContent openSearch={openSearch} navigate={() => setMobileOpen(false)} /></Modal>}

@@ -12,6 +12,7 @@ from app.models.catalog import (
 )
 from app.models.collaboration import Application, Membership, Milestone
 from app.models.projects import Project
+from app.models.tasks import Notification, ProjectTask
 from app.models.users import Profile, User
 
 __all__ = [
@@ -21,10 +22,12 @@ __all__ = [
     "Interest",
     "Membership",
     "Milestone",
+    "Notification",
     "Profile",
     "Project",
     "ProjectInterest",
     "ProjectSkill",
+    "ProjectTask",
     "Skill",
     "User",
     "UserInterest",

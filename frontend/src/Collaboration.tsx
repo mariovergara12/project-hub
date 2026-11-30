@@ -37,26 +37,39 @@ function usePageQuery() {
     return query.toString();
 }
 
+function ApplicationNotice({ item }: { item: ApplicationRecord }) {
+    if (item.status === 'rejected') return <section className="application-decision" aria-label="Application decision">
+        <p className="eyebrow">An update on your application</p><h3>Thank you for applying</h3>
+        <p>Thank you for your interest in <strong>{item.project.title}</strong>. After reviewing your application, the project owner has decided not to move forward at this time.</p>
+        {item.decision_note && <div className="decision-note"><h4>A note from the project owner</h4><p>{item.decision_note}</p></div>}
+        <p>We appreciate the time you’ve taken to apply and encourage you to explore other projects that match your interests.</p>
+        <Link className="button" to="/main">Explore other projects</Link><p className="form-note">This decision is final for this application.</p>
+    </section>;
+    if (item.status === 'accepted') return <section className="application-decision application-welcome" aria-label="Application decision"><p className="eyebrow">You’re on the team</p><h3>Your application was accepted</h3><p>You’re ready to collaborate. Find the team and task manager in My teams.</p><Link className="button button-primary" to="/my-teams">View your current teams</Link><p className="form-note">Leaving or removal ends team access. Rejoining is not available yet.</p></section>;
+    return null;
+}
+
 export function ProjectParticipation({ project }: { project: Project }) {
     const mine = useResource<Page<ApplicationRecord>>(`/me/applications?project_id=${encodeURIComponent(project.id)}&limit=1`);
     const mutation = useMutation();
+    const [submitted, setSubmitted] = useState(false);
     const current = mine.data?.items[0];
     const full = project.max_members !== null && project.member_count >= project.max_members;
     const canSubmit = project.status === 'open' && !full && (!current || current.status === 'withdrawn');
     function apply(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const message = String(new FormData(event.currentTarget).get('message') || '').trim();
-        void mutation.run(signal => api.post(`/projects/${project.id}/applications`, { message: message || null }, signal), mine.reload);
+        void mutation.run(signal => api.post(`/projects/${project.id}/applications`, { message: message || null }, signal), () => { setSubmitted(true); mine.reload(); refreshResources(['/me/applications', '/me/notifications']); });
     }
     return <section className="application-panel" aria-label="Your project application">
         <h3>Your application</h3>
+        {submitted && <p className="application-sent" role="status">Application sent. The project owner has been notified. You can track the decision in <Link to="/my-applications">My applications</Link>.</p>}
         {mine.loading && <PageLoading>Loading your application…</PageLoading>}
         {mine.error && <p role="alert">{mine.error.message} <button onClick={mine.reload}>Retry application</button></p>}
         {mine.data && <>
             {current && <><p>Application status: <StatusBadge status={current.status} /></p><p className="project-description">{current.message}</p></>}
             {current?.status === 'pending' && <button disabled={mutation.pending} onClick={() => void mutation.run(signal => api.patch(`/applications/${current.id}/withdraw`, {}, signal), mine.reload)}>{mutation.pending ? 'Withdrawing…' : 'Withdraw application'}</button>}
-            {current?.status === 'accepted' && <p>Your application was accepted. <Link to="/my-teams">View your current teams</Link>. Leaving or removal ends team access; rejoining is not available yet.</p>}
-            {current?.status === 'rejected' && <p>This application was rejected. Resubmission is not available.</p>}
+            {current && <ApplicationNotice item={current} />}
             {canSubmit && <form onSubmit={apply}>
                 <fieldset disabled={mutation.pending} className="profile-fields"><legend>{current ? 'Resubmit application' : 'Apply to this project'}</legend>
                     <label>Application message (optional)<textarea name="message" maxLength={2000} rows={3} defaultValue={current?.message || ''} /></label>
@@ -87,8 +100,7 @@ export function MyApplications() {
             {item.project.status === 'open' && <Link to={`/projects/${item.project.id}`}>View project</Link>}
             {item.status === 'pending' && <button disabled={mutation.pending} onClick={() => void mutation.run(signal => api.patch(`/applications/${item.id}/withdraw`, {}, signal), applications.reload)}>Withdraw application</button>}
             {item.status === 'withdrawn' && item.project.status === 'open' && <p>Open the project to resubmit if there is space.</p>}
-            {item.status === 'rejected' && <p>Rejected applications cannot be resubmitted.</p>}
-            {item.status === 'accepted' && <p><Link to="/my-teams">View your current teams</Link>. Acceptance stays in your history after leaving or removal; rejoining is not available yet.</p>}
+            <ApplicationNotice item={item} />
         </article>)}</div>
         <p className="section-note">Private project details and rosters are available only to their owner and current members.</p>
         {mutation.error && <p role="alert">{mutation.error}</p>}
@@ -106,9 +118,11 @@ function ApplicantList({ projectId }: { projectId: string }) {
     const applications = useResource<ProjectApplications>(`/projects/${encodeURIComponent(projectId)}/applications?${query}`);
     const mutation = useMutation();
     const [rejection, setRejection] = useState<ApplicationRecord | null>(null);
+    const [rejectionNote, setRejectionNote] = useState('');
     const projectStatus = applications.data?.project.status;
     function decide(item: ApplicationRecord, status: 'accepted' | 'rejected') {
-        void mutation.run(signal => api.patch(`/applications/${item.id}/decision`, { status }, signal), () => { setRejection(null); refreshResources(['/me/teams', '/me/projects', '/projects', `/projects/${projectId}`, `/projects/${projectId}/members`]); applications.reload(); });
+        const body = status === 'rejected' ? { status, note: rejectionNote.trim() || null } : { status };
+        void mutation.run(signal => api.patch(`/applications/${item.id}/decision`, body, signal), () => { setRejection(null); refreshResources(['/me/teams', '/me/projects', '/me/notifications', '/projects', `/projects/${projectId}`, `/projects/${projectId}/members`]); applications.reload(); });
     }
     return <main className="app-page">
         <PageHeader title="Review applications"><><Link to={`/projects/${projectId}`}>Project details</Link><Link to={`/projects/${projectId}/team`}>Team</Link></></PageHeader>
@@ -125,13 +139,15 @@ function ApplicantList({ projectId }: { projectId: string }) {
                 <p className="project-description">{item.message || 'No message included.'}</p>
                 {item.status === 'pending' && <fieldset disabled={mutation.pending || projectStatus === 'archived'}><legend>Review {item.applicant.display_name || 'applicant'}</legend>
                     <button className="button-primary" disabled={projectStatus !== 'open'} onClick={() => decide(item, 'accepted')}>Accept {item.applicant.display_name || 'applicant'}</button>
-                    <button className="button-danger" onClick={() => setRejection(item)}>Reject {item.applicant.display_name || 'applicant'}</button>
+                    <button className="button-danger" onClick={() => { setRejectionNote(''); setRejection(item); }}>Reject {item.applicant.display_name || 'applicant'}</button>
                 </fieldset>}
             </article>)}</div>
             <Pager next={applications.data.next_cursor} />
         </>}
         {mutation.pending && <PageLoading>Saving decision…</PageLoading>}
-        {rejection && <ConfirmDialog title="Reject this application?" description="This decision is final. The applicant cannot resubmit this application." confirmLabel="Confirm rejection" pending={mutation.pending} error={mutation.error} cancel={() => setRejection(null)} confirm={() => decide(rejection, 'rejected')} />}
+        {rejection && <ConfirmDialog title="Send an application update?" description="The applicant will receive a polite rejection notice. This decision is final for this application." confirmLabel="Confirm rejection" pending={mutation.pending} error={mutation.error} cancel={() => setRejection(null)} confirm={() => decide(rejection, 'rejected')}>
+            <label>A note for the applicant (optional)<textarea rows={3} maxLength={1000} disabled={mutation.pending} value={rejectionNote} onChange={event => setRejectionNote(event.target.value)} placeholder="Thank you for your interest. We have filled the remaining role on this team." /></label>
+        </ConfirmDialog>}
         {mutation.error && !rejection && <p role="alert">{mutation.error}</p>}
     </main>;
 }
@@ -160,7 +176,7 @@ function TeamList({ projectId }: { projectId: string }) {
         });
     }
     return <main className="app-page">
-        <PageHeader title="Project team"><><Link to={`/projects/${projectId}`}>Project details</Link><Link to={`/projects/${projectId}/milestones`}>Milestones</Link></></PageHeader>
+        <PageHeader title="Project team"><><Link to={`/projects/${projectId}`}>Project details</Link><Link to={`/projects/${projectId}/tasks`}>Task manager</Link><Link to={`/projects/${projectId}/milestones`}>Milestones</Link></></PageHeader>
         {roster.loading && <PageLoading>Loading team…</PageLoading>}
         {roster.error && <p role="alert">{roster.error instanceof ApiError && [403,404].includes(roster.error.status) ? 'The team is unavailable or restricted to the owner and current members.' : roster.error.message} <button onClick={roster.reload}>Retry team</button></p>}
         {me.error && <p role="alert">{me.error.message} <button onClick={me.reload}>Retry account</button></p>}

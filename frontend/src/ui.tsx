@@ -2,8 +2,9 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { Project } from './types';
 
-export type IconName = 'arrow' | 'plus' | 'search' | 'filter' | 'grid' | 'folder' | 'send' | 'user' | 'clock' | 'team' | 'check' | 'logout' | 'home' | 'panel' | 'menu' | 'close';
+export type IconName = 'arrow' | 'plus' | 'search' | 'filter' | 'grid' | 'folder' | 'send' | 'user' | 'clock' | 'team' | 'check' | 'logout' | 'home' | 'panel' | 'menu' | 'close' | 'bell';
 const paths: Record<IconName, ReactNode> = {
+    bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></>,
     home: <><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7" /></>,
     panel: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /></>,
     menu: <path d="M4 6h16M4 12h16M4 18h16" />,

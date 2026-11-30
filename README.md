@@ -4,14 +4,15 @@ Find a university project, apply to join, and work with your team. Students can
 create projects; verified faculty can also post research opportunities.
 
 Built with React, TypeScript, FastAPI, PostgreSQL, and Supabase Auth. Includes
-profiles, project search and recommendations, applications, teams, and milestones.
+profiles, project search and recommendations, applications, teams, assigned tasks,
+in-app notifications, and milestones.
 
 [Frontend](https://project-hub-client-hazel.vercel.app/) ·
 [Hosted API docs](https://project-hub-api-ruby.vercel.app/docs)
 
-Frontend and API deploy separately from `main`, using `frontend/` and `backend/`.
-The semester demo uses prepared accounts. Public signup confirmation and password
-recovery email delivery are outside the demo scope.
+Frontend and API deploy separately using `frontend/` and `backend/`.
+The semester demo allows immediate signup without email confirmation. Password
+recovery email delivery remains outside the demo scope.
 
 ## Run locally
 

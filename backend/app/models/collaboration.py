@@ -24,6 +24,7 @@ class Application(UUIDPrimaryKey, Timestamps, Base):
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
     message: Mapped[str | None] = mapped_column(Text)
+    decision_note: Mapped[str | None] = mapped_column(Text)
     status: Mapped[ApplicationStatus] = mapped_column(
         enum_column(ApplicationStatus, "application_status"),
         server_default=ApplicationStatus.PENDING.value,

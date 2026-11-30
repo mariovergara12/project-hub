@@ -25,6 +25,7 @@ export type ProjectSummary = Pick<Project, 'id' | 'title' | 'status'> & { owner_
 export type ApplicationRecord = {
     id: string; project: ProjectSummary; applicant: Project['owner']; message: string | null;
     status: ApplicationStatus; created_at: string; updated_at: string;
+    decision_note?: string | null;
 };
 export type ProjectApplications = Page<ApplicationRecord> & { project: ProjectSummary };
 export type Member = { user: Project['owner']; joined_at: string; is_owner: boolean };
@@ -42,3 +43,7 @@ export type MilestonePage = Page<Milestone> & {
 export type RecommendationProfileField = 'skills' | 'interests' | 'availability_hours' | 'experience_years';
 export type ProjectRecommendation = { project: Project; score: number; reasons: string[]; cautions: string[] };
 export type RecommendedProjects = { items: ProjectRecommendation[]; missing_fields: RecommendationProfileField[] };
+export type ProjectTask = Milestone & { assignee: Project['owner'] | null };
+export type TaskPage = Omit<MilestonePage, 'items'> & { items: ProjectTask[] };
+export type NotificationItem = { id: string; kind: string; title: string; message: string; link: string | null; created_at: string; read_at: string | null };
+export type NotificationPage = Page<NotificationItem> & { unread_count: number };

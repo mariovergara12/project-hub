@@ -18,16 +18,18 @@ from app.modules.milestones.schemas import (
 from app.modules.users.repository import get_or_create_user
 
 
-def require_team(session: Session, user_id: UUID, project_id: UUID, *, write: bool):
+def require_team(
+    session: Session, user_id: UUID, project_id: UUID, *, write: bool, resource: str = "milestones"
+):
     # Use the same project lock as removal and status changes. Recheck membership
     # after acquiring it so a concurrent removal cannot authorize a stale write.
     project = repository.project(session, project_id, write=write)
     if project is None or (
         project.owner_id != user_id and membership(session, project_id, user_id) is None
     ):
-        raise CollaborationError(404, "Milestones are unavailable for this account")
+        raise CollaborationError(404, f"{resource.capitalize()} are unavailable for this account")
     if write and project.status in (ProjectStatus.COMPLETED, ProjectStatus.ARCHIVED):
-        raise CollaborationError(409, "Completed and archived projects have read-only milestones")
+        raise CollaborationError(409, f"Completed and archived projects have read-only {resource}")
     return project
 
 

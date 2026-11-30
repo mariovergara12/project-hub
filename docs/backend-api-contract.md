@@ -17,7 +17,7 @@ not used. `/health`, `/docs`, and `/openapi.json` are public.
 - Text is trimmed. Unknown JSON body fields are rejected. Do not send role or owner overrides.
 - On PATCH, omitted fields stay unchanged. Use `null` only where the schema allows it.
 - Paginated lists return `items` and `next_cursor`. Use `limit` (1–100, default 20) and send the previous `next_cursor` to load more. `null` means the end.
-- Reset the cursor when filters change. Lists sort by UUID, not name or date; roster cursors use member **user IDs**.
+- Reset the cursor when filters change. Lists sort by UUID; roster cursors use member **user IDs**. Notifications sort newest first.
 - Public user summaries contain `id`, `display_name` (possibly null), `role`, and `faculty_verified`. They exclude email and private profile fields.
 
 ## Account and catalogs
@@ -85,7 +85,7 @@ application: owned/joined projects and non-withdrawn applications are excluded.
 | GET | `/projects/{project_id}/members` | Owner/current members read the roster. |
 | DELETE | `/projects/{project_id}/members/{member_id}` | Owner removes a member, or a member leaves. `member_id` is the user's UUID. |
 
-Application responses contain `id`, `project`, `applicant`, `message`, `status`,
+Application responses contain `id`, `project`, `applicant`, `message`, `status`, `decision_note`,
 and timestamps. The project summary contains `id`, `title`, `status`, `owner_id`.
 Owner review adds that summary to its page response.
 
@@ -94,6 +94,24 @@ and `is_owner`. The roster adds `project`, `member_count`, and `max_members` to
 its page; each member contains `user`, `joined_at`, and `is_owner`.
 Removal returns `{project_id, user_id, removed}` with 200, not an empty body.
 See [applications and teams](applications-and-teams.md) for status and access rules.
+Rejections accept an optional `note` (up to 1,000 characters), shown privately to
+the applicant. Submission and final decisions create in-app notifications.
+
+## Tasks and notifications
+
+| Method | Route | Action |
+| --- | --- | --- |
+| GET / POST | `/projects/{project_id}/tasks` | Team reads; owner creates. List filters: `status`, `assigned_to_me`. |
+| PATCH / DELETE | `/tasks/{task_id}` | Owner edits/deletes; assignee may PATCH only `status`. Delete returns 204. |
+| GET | `/me/notifications` | Private inbox with `unread_count`; accepts `unread_only` and pagination. |
+| PATCH | `/notifications/{notification_id}/read` | Mark own notice read; returns `{read:true}`. |
+| POST | `/me/notifications/read` | Mark all own notices read; returns `{read:true}`. |
+
+Tasks use milestone fields plus nullable `assignee_id`; assign only current team
+members. Responses add a public `assignee` summary. Lists include project-wide
+progress. Completed/archived projects are read-only. Leaving unassigns tasks and
+ends access. Assignments notify the assignee; status changes notify the owner.
+Notifications refresh in-app every 15 seconds and on focus; no email is sent.
 
 ## Milestones
 
