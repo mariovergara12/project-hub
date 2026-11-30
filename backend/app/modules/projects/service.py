@@ -68,6 +68,17 @@ def catalog_page(
     )
 
 
+def create_skill(session: Session, user_id: UUID, name: str) -> CatalogItem:
+    try:
+        with session.begin():
+            get_or_create_user(session, user_id)
+            return CatalogItem.model_validate(repository.get_or_create_skill(session, name))
+    except IntegrityError as exc:
+        if is_missing_auth_identity(exc):
+            raise IdentityNoLongerExists from None
+        raise
+
+
 class ProjectError(Exception):
     def __init__(self, status: int, message: str):
         self.status = status

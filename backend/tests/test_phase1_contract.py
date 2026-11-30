@@ -40,6 +40,7 @@ def test_openapi_documents_errors_and_bearer_auth(monkeypatch: pytest.MonkeyPatc
         ("/applications/{application_id}/decision", "patch"),
         ("/projects/{project_id}", "get"),
         ("/skills", "get"),
+        ("/skills", "post"),
         ("/interests", "get"),
     ):
         operation = schema["paths"][path][method]

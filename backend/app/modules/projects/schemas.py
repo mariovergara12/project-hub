@@ -15,6 +15,21 @@ class CatalogItem(BaseModel):
     name: str
 
 
+class SkillCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1, max_length=100)
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def canonical_name(cls, value):
+        if not isinstance(value, str):
+            raise ValueError("Skill name must be text")
+        if any(ord(character) < 32 or ord(character) == 127 for character in value):
+            raise ValueError("Skill name cannot contain control characters")
+        return " ".join(value.split()).lower()
+
+
 class ProjectSkillResponse(CatalogItem):
     required: bool
 

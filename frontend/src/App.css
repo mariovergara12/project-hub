@@ -207,6 +207,25 @@ legend { padding: 0 8px; font-size: 13px; font-weight: 500; }
 .selection-fields { display: flex; flex-wrap: wrap; gap: 12px; border: 0; padding: 8px 0 0; }.selection-fields legend {padding:0;font-size:12px;color:var(--muted);margin-bottom:12px;}
 .selection-option { display: flex; flex-direction: row; align-items: center; gap: 9px; border: 1px solid var(--line); border-radius: 3px; padding: 10px 12px; cursor: pointer; font-size: 12px; font-weight: 400; }
 .selection-option:has(input:checked) { border-color: var(--muted); background: var(--subtle); }.selection-fields>button {flex-basis:auto;margin-left:4px;}
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.skill-picker { width: 100%; min-width: 0; }
+.skill-picker-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 12px; margin-bottom: 16px; }
+.skill-picker-controls { padding: 0; border: 0; }
+.skill-picker-controls>label { margin-bottom: 8px; }
+.selected-skills { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0 0 22px; list-style: none; }
+.selected-skills li { display: flex; align-items: center; gap: 8px; max-width: 100%; border: 1px solid #ebd6c6; border-radius: var(--radius); background: #fffaf6; padding: 5px 6px 5px 12px; font-size: 13px; }
+.selected-skills li>span { overflow-wrap: anywhere; min-width: 0; }
+.selected-skills select { width: auto; max-width: 112px; min-height: 34px; padding: 6px; font-size: 12px; }
+.selected-skills .remove-skill { padding: 6px; min-height: 32px; flex-shrink: 0; border-color: transparent; background: transparent; }
+.remove-skill .icon { width: 14px; height: 14px; }
+.skill-search-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.skill-search-row input { flex: 1 1 210px; min-width: 0; }
+.skill-search-row button { max-width: 100%; overflow-wrap: anywhere; }
+.skill-options { display: flex; flex-wrap: wrap; gap: 8px; max-height: 230px; overflow-y: auto; padding: 5px; margin: -5px; }
+.skill-options .selection-option { max-width: 100%; overflow-wrap: anywhere; }
+.skill-options input { flex-shrink: 0; }
+.skill-picker-empty { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+.project-skill-section { grid-column: 1 / -1; padding: 22px; }
 .project-editor { max-width: 940px; }.project-editor>p {font-size:13px;color:var(--muted);max-width:740px;}
 .project-selections { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 20px; padding: 22px; border: 1px solid var(--line); }
 .project-selections legend {font-size:14px;padding:0 8px;}.project-selections label {font-size:12px;font-weight:400;}.project-selections select {font-size:12px;}

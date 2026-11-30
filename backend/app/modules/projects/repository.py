@@ -177,3 +177,12 @@ def list_catalog(
     if cursor is not None:
         query = query.where(model.id > cursor)
     return list(session.scalars(query))
+
+
+def get_or_create_skill(session: Session, name: str) -> Skill:
+    from sqlalchemy.dialects.postgresql import insert
+
+    session.execute(
+        insert(Skill).values(name=name).on_conflict_do_nothing(index_elements=[Skill.name])
+    )
+    return session.scalars(select(Skill).where(Skill.name == name)).one()

@@ -5,6 +5,7 @@ import { PageHeading, PageLoading } from './ui';
 import { api, loadCatalog } from './api';
 import { refreshResources, useResource } from './use-resource';
 import type { CatalogItem, Me, Page, Project } from './types';
+import { SkillPicker } from './SkillPicker';
 
 export function ProjectEditor() {
     const { projectId } = useParams();
@@ -34,6 +35,7 @@ export function ProjectForm({ me, initial }: { me: Me; initial?: Project }) {
     const [selectedSkills, setSkills] = useState<Record<string, 'required' | 'optional'>>(() => Object.fromEntries(initial?.skills.map(item => [item.id, item.required ? 'required' : 'optional']) || []));
     const [selectedInterests, setInterests] = useState(() => new Set(initial?.interests.map(item => item.id)));
     const [pending, setPending] = useState(false);
+    const [creatingSkill, setCreatingSkill] = useState(false);
     const submitting = useRef(false);
     const request = useRef<AbortController | null>(null);
     useEffect(() => () => request.current?.abort(), []);
@@ -41,7 +43,7 @@ export function ProjectForm({ me, initial }: { me: Me; initial?: Project }) {
     const verified = me.role === 'faculty' && me.faculty_verified_at !== null;
     async function save(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (submitting.current || !skills.data || !interests.data) return;
+        if (submitting.current || creatingSkill || !skills.data || !interests.data) return;
         const form = new FormData(event.currentTarget);
         const number = (name: string) => String(form.get(name) || '').trim() === '' ? null : Number(form.get(name));
         const body = {
@@ -84,12 +86,8 @@ export function ProjectForm({ me, initial }: { me: Me; initial?: Project }) {
                 <label>Minimum experience (years)<input type="number" name="minimum_experience_years" min={0} max={100} step={1} defaultValue={initial?.minimum_experience_years ?? ''} /></label>
                 <label>Team capacity (including owner)<input type="number" name="max_members" min={initial?.member_count || 1} max={100} step={1} defaultValue={initial?.max_members ?? ''} /></label>
                 <p>Leave numeric fields blank for unspecified values or no capacity limit.</p>
-                <fieldset className="project-selections"><legend>Skills (up to 50)</legend>
-                    {skills.data?.items.map(item => <label key={item.id}>{item.name}<select aria-label={`${item.name} requirement`} value={selectedSkills[item.id] || ''} disabled={!selectedSkills[item.id] && Object.keys(selectedSkills).length >= 50} onChange={event => {
-                        const next = { ...selectedSkills };
-                        if (event.target.value) next[item.id] = event.target.value as 'required' | 'optional'; else delete next[item.id];
-                        setSkills(next);
-                    }}><option value="">Not listed</option><option value="required">Required</option><option value="optional">Optional</option></select></label>)}
+                <fieldset className="project-skill-section"><legend>Skills (up to 50)</legend>
+                    <SkillPicker items={[...(initial?.skills || []), ...(skills.data?.items || [])]} selected={selectedSkills} onChange={setSkills} requirements onCreating={setCreatingSkill} />
                 </fieldset>
                 <fieldset className="project-selections interests"><legend>Interests (up to 50)</legend>
                     {interests.data?.items.map(item => <label key={item.id}><input type="checkbox" checked={selectedInterests.has(item.id)} disabled={!selectedInterests.has(item.id) && selectedInterests.size >= 50} onChange={event => {
@@ -98,7 +96,7 @@ export function ProjectForm({ me, initial }: { me: Me; initial?: Project }) {
                         setInterests(next);
                     }} />{item.name}</label>)}
                 </fieldset>
-                <button type="submit">{pending ? 'Saving project…' : initial ? 'Save project' : 'Create draft'}</button>
+                <button type="submit" disabled={creatingSkill}>{pending ? 'Saving project…' : initial ? 'Save project' : 'Create draft'}</button>
             </fieldset>
             {error && <p role="alert">{error}</p>}
         </form>

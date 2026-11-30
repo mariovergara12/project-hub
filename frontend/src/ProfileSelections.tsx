@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { api, loadCatalog } from './api';
 import { useResource } from './use-resource';
 import type { CatalogItem, Me, Page } from './types';
+import { SkillPicker } from './SkillPicker';
 
 type Kind = 'skills' | 'interests';
 type SelectionResponse = { skills: CatalogItem[] } | { interests: CatalogItem[] };
@@ -10,12 +11,13 @@ function SelectionGroup({ kind, initial, onSaved }: { kind: Kind; initial: Catal
     const catalog = useResource<Page<CatalogItem>>(`/${kind}`, loadCatalog);
     const [selected, setSelected] = useState(() => new Set(initial.map(item => item.id)));
     const [pending, setPending] = useState(false);
+    const [creating, setCreating] = useState(false);
     const submitting = useRef(false);
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
     const title = kind === 'skills' ? 'Skills' : 'Interests';
     async function save() {
-        if (submitting.current || !catalog.data) return;
+        if (submitting.current || creating || !catalog.data) return;
         submitting.current = true;
         setPending(true);
         setError('');
@@ -35,11 +37,12 @@ function SelectionGroup({ kind, initial, onSaved }: { kind: Kind; initial: Catal
     }
     return <section aria-label={`Your ${kind}`}>
         <h2>{title}</h2>
-        <p>Choose up to 50. Save an empty selection to clear your {kind}.</p>
+        <p>{kind === 'skills' ? 'Add what you know, or remove skills you no longer want to list.' : 'Choose up to 50. Save an empty selection to clear your interests.'}</p>
         {catalog.loading && <p role="status">Loading {kind}…</p>}
         {catalog.error && <p role="alert">{catalog.error.message} <button onClick={catalog.reload}>Retry {kind}</button></p>}
         <fieldset disabled={pending || !catalog.data} className="selection-fields">
             <legend>Select {kind}</legend>
+            {kind === 'skills' ? <SkillPicker items={[...initial, ...(catalog.data?.items || [])]} selected={Object.fromEntries([...selected].map(id => [id, 'required' as const]))} onCreating={setCreating} onChange={next => { setSelected(new Set(Object.keys(next))); setMessage(''); }} /> : <>
             {catalog.data?.items.length === 0 && <p>No {kind} available.</p>}
             {catalog.data?.items.map(item => <label key={item.id} className="selection-option">
                 <input type="checkbox" checked={selected.has(item.id)}
@@ -51,8 +54,8 @@ function SelectionGroup({ kind, initial, onSaved }: { kind: Kind; initial: Catal
                         setMessage('');
                     }} />
                 {item.name}
-            </label>)}
-            <button type="button" onClick={save}>{pending ? `Saving ${kind}…` : `Save ${kind}`}</button>
+            </label>)}</>}
+            <button type="button" disabled={creating} onClick={save}>{pending ? `Saving ${kind}…` : `Save ${kind}`}</button>
         </fieldset>
         {message && <p role="status">{message}</p>}
         {error && <p role="alert">{error}</p>}

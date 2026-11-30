@@ -29,6 +29,7 @@ not used. `/health`, `/docs`, and `/openapi.json` are public.
 | PUT | `/me/skills` | `{"skill_ids":["UUID"]}` → `{"skills":[{"id":"UUID","name":"react"}]}` |
 | PUT | `/me/interests` | `{"interest_ids":["UUID"]}` → `{"interests":[{"id":"UUID","name":"robotics"}]}` |
 | GET | `/skills` | Paginated `{id, name}` catalog entries. |
+| POST | `/skills` | `{ "name": "C++" }` → `{id, name}`. Reuses existing names; trims, collapses spaces, and lowercases (1–100 characters). Select separately on a profile or project. |
 | GET | `/interests` | Paginated `{id, name}` catalog entries. |
 
 `GET /me` returns `profile: null` until a profile is created. Creating a profile

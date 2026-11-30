@@ -42,6 +42,7 @@ it('creates a draft with zero hours, catalog IDs and required/optional requireme
     await user.type(screen.getByLabelText('Title'), 'New draft');
     await user.type(screen.getByLabelText('Description'), 'Build together');
     await user.type(screen.getByLabelText('Weekly hours'), '0');
+    await user.click(screen.getByRole('checkbox', { name: 'python' }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'python requirement' }), 'optional');
     await user.click(screen.getByRole('checkbox', { name: 'robotics' }));
     await user.click(screen.getByRole('button', { name: 'Create draft' }));
@@ -59,7 +60,7 @@ it('preserves edits after a failed save and clears requirements using empty arra
     const user = userEvent.setup();
     await user.clear(screen.getByLabelText('Title'));
     await user.type(screen.getByLabelText('Title'), 'Keep my edit');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'python requirement' }), '');
+    await user.click(screen.getByRole('button', { name: 'Remove python' }));
     await user.click(screen.getByRole('checkbox', { name: 'robotics' }));
     await user.click(screen.getByRole('button', { name: 'Save project' }));
     expect(screen.getByRole('alert').textContent).toContain('Capacity conflict');
@@ -67,6 +68,23 @@ it('preserves edits after a failed save and clears requirements using empty arra
     expect(mocks.patch).toHaveBeenCalledWith('/projects/project-a', expect.objectContaining({
         skills: [], interest_ids: [], weekly_hours: 0, title: 'Keep my edit',
     }), expect.any(AbortSignal));
+});
+it('adds a custom optional skill to a project and keeps existing form edits', async () => {
+    mocks.post.mockResolvedValue({ id: 'cpp-id', name: 'c++' });
+    mocks.patch.mockResolvedValue(project);
+    form(project);
+    const user = userEvent.setup();
+    await user.clear(screen.getByLabelText('Title'));
+    await user.type(screen.getByLabelText('Title'), 'Game engine');
+    await user.type(screen.getByRole('searchbox', { name: 'Search or add a skill' }), 'C++');
+    await user.click(screen.getByRole('button', { name: 'Add “C++”' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'c++ requirement' }), 'optional');
+    await user.click(screen.getByRole('button', { name: 'Remove python' }));
+    await user.click(screen.getByRole('button', { name: 'Save project' }));
+    expect(mocks.patch).toHaveBeenCalledWith('/projects/project-a', expect.objectContaining({
+        title: 'Game engine', skills: [{ skill_id: 'cpp-id', required: false }],
+    }), expect.any(AbortSignal));
+    expect(await screen.findByText('Saved project preview')).toBeTruthy();
 });
 it('prevents duplicate submissions while saving', async () => {
     let finish!: (value: Project) => void;

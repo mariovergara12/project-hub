@@ -11,12 +11,14 @@ from app.models import Interest, Skill
 from app.models.enums import ProjectStatus, ProjectType
 from app.modules.projects import repository, service
 from app.modules.projects.schemas import (
+    CatalogItem,
     CatalogPage,
     ProjectCreate,
     ProjectPage,
     ProjectResponse,
     ProjectStatusUpdate,
     ProjectUpdate,
+    SkillCreate,
 )
 from app.modules.recommendations import service as recommendations
 from app.modules.recommendations.schemas import RecommendedProjects
@@ -126,6 +128,18 @@ def list_skills(
 ) -> CatalogPage:
     """List skill IDs/names in ascending UUID order; next_cursor=null ends pagination."""
     return service.catalog_page(session, Skill, limit=limit, cursor=cursor)
+
+
+@router.post("/skills", response_model=CatalogItem)
+def create_skill(changes: SkillCreate, user_id: CurrentUserId, session: DatabaseSession):
+    """Add a shared skill, or return its existing ID. Names are normalized, max 100 characters.
+
+    This does not select the skill for a profile or project, or change any existing links.
+    """
+    try:
+        return service.create_skill(session, user_id, changes.name)
+    except IdentityNoLongerExists:
+        raise HTTPException(status_code=401, detail="Account no longer exists") from None
 
 
 @router.get("/interests", response_model=CatalogPage)

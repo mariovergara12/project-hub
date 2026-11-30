@@ -163,6 +163,73 @@ def test_catalogs_are_paginated_and_do_not_expose_user_data(demo: DemoContext) -
 
 
 @pytest.mark.integration
+def test_custom_skills_reuse_names_and_work_on_profiles_and_projects(demo: DemoContext) -> None:
+    client, headers = demo.profiles.client, demo.headers()
+    created = client.post("/skills", headers=headers, json={"name": "  C++  "})
+    assert created.status_code == 200
+    skill = created.json()
+    assert skill["name"] == "c++"
+    assert (
+        client.post("/skills", headers=demo.headers("jordan"), json={"name": "C++"}).json() == skill
+    )
+    spaced = client.post("/skills", headers=headers, json={"name": " Game   Design "}).json()
+    assert spaced["name"] == "game design"
+    assert skill in client.get("/skills?limit=100", headers=headers).json()["items"]
+    assert client.put("/me/skills", headers=headers, json={"skill_ids": [skill["id"]]}).json() == {
+        "skills": [skill]
+    }
+    project_path = f"/projects/{demo_id('project', 'campus-access')}"
+    response = client.patch(
+        project_path,
+        headers=headers,
+        json={"skills": [{"skill_id": skill["id"], "required": False}]},
+    )
+    assert response.status_code == 200
+    assert response.json()["skills"] == [skill | {"required": False}]
+    assert client.put("/me/skills", headers=headers, json={"skill_ids": []}).json() == {
+        "skills": []
+    }
+    assert client.get(project_path, headers=demo.headers("jordan")).json()["skills"] == [
+        skill | {"required": False}
+    ]
+    assert client.patch(project_path, headers=headers, json={"skills": []}).json()["skills"] == []
+    assert skill in client.get("/skills?limit=100", headers=headers).json()["items"]
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"name": ""},
+        {"name": "  "},
+        {"name": "x" * 101},
+        {"name": 42},
+        {"name": "a\nb"},
+        {"name": "c++", "id": str(uuid4())},
+    ],
+)
+def test_custom_skill_validation(demo: DemoContext, payload: dict) -> None:
+    before = demo.profiles.client.get("/skills?limit=100", headers=demo.headers()).json()
+    assert (
+        demo.profiles.client.post("/skills", headers=demo.headers(), json=payload).status_code
+        == 422
+    )
+    assert demo.profiles.client.get("/skills?limit=100", headers=demo.headers()).json() == before
+
+
+@pytest.mark.integration
+def test_custom_skills_require_a_current_auth_identity(demo: DemoContext) -> None:
+    client = demo.profiles.client
+    assert client.post("/skills", json={"name": "c++"}).status_code == 401
+    assert (
+        client.post(
+            "/skills", headers=demo.profiles.headers(uuid4()), json={"name": "c++"}
+        ).status_code
+        == 401
+    )
+
+
+@pytest.mark.integration
 def test_discovery_rejects_missing_and_deleted_auth_identity(demo: DemoContext) -> None:
     client = demo.profiles.client
     for path in (

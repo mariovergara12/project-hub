@@ -5,8 +5,8 @@ import userEvent from '@testing-library/user-event';
 import { ProfileSelections } from '../src/ProfileSelections';
 import type { Me } from '../src/types';
 
-const mocks = vi.hoisted(() => ({ put: vi.fn(), resource: vi.fn(), reload: vi.fn() }));
-vi.mock('../src/api', () => ({ api: { put: mocks.put }, loadCatalog: vi.fn() }));
+const mocks = vi.hoisted(() => ({ put: vi.fn(), post: vi.fn(), resource: vi.fn(), reload: vi.fn() }));
+vi.mock('../src/api', () => ({ api: { put: mocks.put, post: mocks.post }, loadCatalog: vi.fn() }));
 vi.mock('../src/use-resource', () => ({ useResource: mocks.resource }));
 const skills = [{ id: 'python-id', name: 'python' }, { id: 'react-id', name: 'react' }];
 const interests = [{ id: 'robotics-id', name: 'robotics' }];
@@ -43,6 +43,37 @@ it('clears a selection by saving an empty array', async () => {
     await user.click(screen.getByRole('checkbox', { name: 'python' }));
     await user.click(screen.getByRole('button', { name: 'Save skills' }));
     expect(mocks.put).toHaveBeenCalledExactlyOnceWith('/me/skills', { skill_ids: [] });
+});
+it('creates a custom skill, saves its ID, and removes it without deleting the catalog entry', async () => {
+    const custom = { id: 'cpp-id', name: 'c++' };
+    mocks.post.mockResolvedValue(custom);
+    mocks.put.mockResolvedValueOnce({ skills: [...me.skills, custom] }).mockResolvedValueOnce({ skills: me.skills });
+    render(<ProfileSelections me={me} />);
+    const user = userEvent.setup();
+    await user.type(screen.getByRole('searchbox', { name: 'Search or add a skill' }), 'C++');
+    await user.click(screen.getByRole('button', { name: 'Add “C++”' }));
+    expect(mocks.post).toHaveBeenCalledWith('/skills', { name: 'c++' }, expect.any(AbortSignal));
+    await user.click(screen.getByRole('button', { name: 'Save skills' }));
+    expect(mocks.put).toHaveBeenLastCalledWith('/me/skills', { skill_ids: ['python-id', 'cpp-id'] });
+    await user.click(screen.getByRole('button', { name: 'Remove c++' }));
+    await user.click(screen.getByRole('button', { name: 'Save skills' }));
+    expect(mocks.put).toHaveBeenLastCalledWith('/me/skills', { skill_ids: ['python-id'] });
+    expect((screen.getByRole('checkbox', { name: 'c++' }) as HTMLInputElement).checked).toBe(false);
+});
+it('finds an existing skill without offering to create a duplicate and retains a failed custom name', async () => {
+    mocks.post.mockRejectedValue(new Error('Could not reach the service.'));
+    render(<ProfileSelections me={me} />);
+    const user = userEvent.setup();
+    const search = screen.getByRole('searchbox', { name: 'Search or add a skill' });
+    await user.type(search, ' REACT ');
+    expect(screen.queryByRole('button', { name: /Add “/ })).toBeNull();
+    expect(screen.getByRole('checkbox', { name: 'react' })).toBeTruthy();
+    await user.clear(search);
+    await user.type(search, 'C++');
+    await user.click(screen.getByRole('button', { name: 'Add “C++”' }));
+    expect(screen.getByRole('alert').textContent).toContain('Could not reach');
+    expect((search as HTMLInputElement).value).toBe('C++');
+    expect(screen.getByRole('button', { name: 'Remove python' })).toBeTruthy();
 });
 it('saves interests separately without resetting unsaved skill choices', async () => {
     mocks.put.mockResolvedValue({ interests });
