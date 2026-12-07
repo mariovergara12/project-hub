@@ -8,17 +8,30 @@ import { useNavigate } from 'react-router-dom';
 export function Profile() {
     const navigate = useNavigate();
     type profile = {
-        display_name: string;
-        university: string;
-        major: string;
-        department: string; 
-        bio: string; 
-        availablity_hours: number;
-        learning_goals: string;
-        experience_years: number;
+        id: string;
+        role: string;
+        profile: {
+            display_name: string;
+            university: string;
+            major: string;
+            department: string; 
+            bio: string; 
+            availability_hours: number;
+            learning_goals: string;
+            experience_years: number;
+        }
+        skills: {
+            id: string;
+            name: string;
+        }[]
+        interests: {
+            id: string;
+            name: string;
+        }[]
+
     }
 
-    const [profile, setProfile] = useState<profile[]>([]);
+    const [profile, setProfile] = useState<profile|null>(null);
 
     useEffect(() => {
         async function loadProfile() {
@@ -27,19 +40,21 @@ export function Profile() {
                 if (sessionError) throw sessionError;
                 if (!data.session) throw new Error('Please log in again');
                 const sessionToken = data.session.access_token;
-                console.log(sessionToken)
+                // console.log(sessionToken)
                 const response = await getData('/me', sessionToken);
-                console.log(response);
+                // console.log(response);
                 setProfile(response);
             } catch (cause) {
-                console.error(cause);
+                // console.error(cause);
             }
         }
         loadProfile();
     }, []);
 
 
-    console.log(profile);
+    // console.log(profile);
+
+    
     return (
         <>
             <NavBar/>
@@ -54,23 +69,23 @@ export function Profile() {
                             A little about myself
                         </h2> */}
                         <div className="profile-picture-info-box">
-                            <div className="profile-picture">
+                            {/* <div className="profile-picture">
                                 <img src= "/hey.jpg" alt="Profile"/>  
-                            </div>
+                            </div> */}
 
                             <div className="profile-info">
                                 <div className="profile-info-row-1">
                                     <div className="profilename">
-                                        John Doe
+                                        {profile?.profile.display_name}
                                     </div>
                                     <div className="profile-desc">
-                                        Computer Science - The University of Texas Rio Grande Valley
+                                        {/* Bio: {profile?.profile.bio} | University: {profile?.profile.university} | Major: {profile?.profile.major}   */}
                                     </div>
                                     <div className="skills-tag"> Student </div>
                                 </div>
                             </div>
 
-                            <div>
+                            <div className="app-button">
                                 <button onClick={() => navigate('/editprofile')}>
                                     Edit Profile
                                 </button>
@@ -84,30 +99,33 @@ export function Profile() {
                                     About me
                                 </h2>
                                 <h3>
-                                    I enjoy building websites and working with others in teams.
+                                    {profile?.profile.bio}
                                 </h3>
                                 <h2>
                                     Skills
                                 </h2>
                                 <div className="skills-container">
-                                    <div className="skills-tag"> Wizardry </div>
-                                    <div className="skills-tag"> Python </div>
-                                    <div className="skills-tag"> C++ </div>
-                                    <div className="skills-tag"> C# </div>
+                                    {profile?.skills.map((skill) => (
+                                        <div className="skills-tag" key={skill.id}>
+                                            {skill.name}
+                                        </div>
+                                    ))}
                                 </div>
                                 <h2>
                                     Interests
                                 </h2>
                                 <div className="skills-container">
-                                    <div className="skills-tag"> Pickelball </div>
-                                    <div className="skills-tag"> Football (American) </div>
-                                    <div className="skills-tag"> Football (European) </div>
+                                    {profile?.interests.map((interest) => (
+                                        <div className="skills-tag" key={interest.id}>
+                                            {interest.name}
+                                        </div>
+                                    ))}
                                 </div>
                                 <h2>
                                     Learning Goals
                                 </h2>
                                 <h3>
-                                    I want to practice collaborating on a project
+                                    {profile?.profile.learning_goals}
                                 </h3>
                             </div>
                             <div className= "profile-info-section-2">
@@ -116,7 +134,7 @@ export function Profile() {
                                         Availability
                                     </h2>
                                     <p className="availability-times">
-                                        6-8 hours / week
+                                        {profile?.profile.availability_hours} hours / week
                                     </p>
                                 </div>
                                 <div className="profile-info-box">
@@ -127,19 +145,19 @@ export function Profile() {
                                         University
                                     </h4>
                                     <h4>
-                                        UTRGV
+                                        {profile?.profile.university}
                                     </h4>
                                     <h4>
                                         Major
                                     </h4>
                                     <h4>
-                                        Computer Science
+                                        {profile?.profile.major}
                                     </h4>
                                     <h4>
                                         Experience
                                     </h4>
                                     <h4>
-                                        2 years
+                                        {profile?.profile.experience_years}
                                     </h4>
                                 </div>
                             </div>

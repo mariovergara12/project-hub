@@ -8,7 +8,9 @@ import { Projects } from './pages/Projects';
 import { AuthProvider } from './AuthProvider';
 import { RequireAuth } from './pages/RequireAuth';
 import './App.css';
-import EditProfile from './pages/EditProfile';
+import { EditProfile } from './pages/EditProfile';
+import { CurrentProjects } from './pages/CurrentProjects';
+import { Notifications } from './pages/Notifications';
 
 function App() {
     return (
@@ -22,6 +24,8 @@ function App() {
                         <Route path='/createproject' element={<UserProject/>}/>
                         <Route path='/editprofile' element={<EditProfile/>}/>
                         <Route path='projects' element={<Projects/>}/>
+                        <Route path= '/currentproject' element={<CurrentProjects/>}/>
+                        <Route path='notifications' element={<Notifications/>}/>
                     </Route>
                 </Routes>
             </BrowserRouter>

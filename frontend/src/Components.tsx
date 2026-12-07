@@ -28,9 +28,12 @@ export function NavBar() {
         <>
             <header>
                 <div className="container">
-                    <div id="userProfile"> {session?.user.email} </div>
+                    <div className="navbar-left">
+                        <div id="userProfile"> {session?.user.email} </div>
+                    </div>
                     <nav>
                         <ul className="nav-links">
+                            <li><a onClick={() => navigate("/notifications")}> Notifications </a></li>
                             <li><a onClick={() => navigate("/main")}> Home</a></li>
                             <li><a onClick={() => navigate("/projects")}> My Projects </a></li>
                             <li><a onClick={() => navigate("/profile")}> Profile </a></li>

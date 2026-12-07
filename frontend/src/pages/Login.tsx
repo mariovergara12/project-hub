@@ -63,7 +63,7 @@ export function Login() {
                         </div>
                         {error && <p role="alert">{error}</p>}
                         {message && <p role="status">{message}</p>}
-                        <div className="auth-actions">
+                        <div className="app-button auth-actions">
                             <button type="submit" className="login-button" value="login" disabled={pending}>
                                 {pending ? 'Please wait…' : 'Log In'}
                             </button>

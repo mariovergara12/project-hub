@@ -10,7 +10,31 @@ function Projects() {
         id: number;
         title: string;
         description: string;
+        project_type: string;
+        status: string;
+        weekly_hours: number;
+        minimum_experience_years: number;
+        max_members: number;
+        member_count: number;
+        owner: {
+            display_name: string;
+            faculty_verified: boolean;
+        }
+        skills: [
+            {
+            id: string;
+            name: string;
+            required: boolean;
+            }
+        ]
+        interests: [
+            {
+                id: string;
+                name: string;
+            }
+        ]
     };
+
 
     const [projects, setProjects] = useState<project[]>([]);
     // const [pending, setPending] = useState(false);
@@ -45,6 +69,22 @@ function Projects() {
                             {project.title}
                         </h2>
                         <p>{project.description}</p>
+                        <p>Project type: {project.project_type}</p>
+                        <p>Project status: {project.status}</p>
+                        <p>weekly hours: {project.weekly_hours}</p>
+                        <p>Minimum years exp. {project.minimum_experience_years}</p>
+                        <p>Max members: {project.max_members}</p>
+                        <p>Current # of members: {project.member_count}</p>
+                        <p>onwer: {project.owner.display_name}</p>
+                        <p>verified?: {(project.owner.faculty_verified)?"true":"false"}</p>
+                        <p>skills: {project.skills.map((skill)=> (
+                            <p key={skill.id}> {skill.name} : {skill.required?"true":"false"} </p>
+                        ))}
+                        </p>
+                        <p> interests: {project.interests.map((interest)=> (
+                            <p key={interest.id}> {interest.name} </p>
+                        ))}
+                        </p>
                     </div>
                 </div>
             ))}
@@ -83,6 +123,7 @@ export function ProjectHub() {
                     <div id="userProfile"> {session?.user.email} </div>
                     <nav>
                         <ul className="nav-links">
+                            <li><a onClick={() => navigate("/notifications")}> Notifications </a></li>
                             <li><a onClick={() => navigate("/projects")}> My Projects </a></li>
                             <li><a onClick={() => navigate("/profile")}> Profile </a></li>
                             <li><a onClick={() => signOut()}> Log out </a></li>
@@ -93,7 +134,7 @@ export function ProjectHub() {
 
             <div className="main-grid-container">
                 <div className="left">
-                    <div className="createButton">
+                    <div className="app-button createButton">
                         <button onClick={() => navigate("/createproject")}>
                             Create Project
                         </button>
@@ -126,8 +167,8 @@ export function ProjectHub() {
 
                 
                 <div className="right">
-                    <div className="currProjectsButton">
-                        <button onClick={() => console.log("CURRENT PROJECTS!")}>
+                    <div className="app-button currProjectsButton">
+                        <button onClick={() => navigate("/currentproject")}>
                             Current Projects
                         </button>
                     </div>

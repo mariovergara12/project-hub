@@ -1,7 +1,7 @@
 body {
     background-color: #E4E7EC;
 }
-
+/* 
 .pageTitle {
     position: relative;
     width: 100%;
@@ -15,7 +15,7 @@ body {
     top: 50%;
     transform: translate(-50%, -50%);
     margin: 0;
-}
+} */
 
 
 .createButton {
@@ -212,8 +212,6 @@ nav {
     align-items: center;
 }
 
-
-
 input::placeholder {
     text-align: center;
 }
@@ -339,7 +337,7 @@ input {
 
 
 /* From Uiverse.io by adamgiebl */ 
-button {
+.app-button button {
   font-size: 18px;
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -357,7 +355,7 @@ button {
   z-index: 1;
 }
 
-button:before {
+.app-button button:before {
   transition: 0.5s all ease;
   position: absolute;
   top: 0;
@@ -370,21 +368,25 @@ button:before {
   z-index: -1;
 }
 
-button:hover, button:focus {
+.app-button button:hover, .app-button button:focus {
   color: white;
 }
 
-button:hover:before, button:focus:before {
+.app-button button:hover:before, .app-button button:focus:before {
   transition: 0.5s all ease;
   left: 0;
   right: 0;
   opacity: 1;
 }
 
-button:active {
+.app-button button:active {
   transform: scale(0.9);
 }
 
+.btn-adj {
+    margin-top: 40px;
+    justify-self: center;
+}
 
 .profile-grid-container {
     display: grid;
@@ -426,7 +428,7 @@ button:active {
 .profile-picture-info-box {
     display: grid;
     justify-content: flex-start;
-    grid-template-columns: auto 2fr auto ;
+    grid-template-columns: 1fr auto ;
     
     margin-top: 20px;
     padding: 25px;
@@ -613,10 +615,10 @@ button:active {
     padding-bottom: 10px;
 }
 
-.create-btn {
+/* .create-btn {
     margin-left: auto;
 }
-
+ */
 
 .create-project-btn {
   font-size: 15px;
@@ -666,10 +668,10 @@ button:active {
 }
 
 .create-project-input {
-    width: 100%;
+    width: 95%;
 }
 
-.create-project-input input {
+.create-project-input input  {
     font-size: 15px;
     letter-spacing: 2px;
     display: inline-block;
@@ -684,3 +686,522 @@ button:active {
     width: 100%;
 }
 
+
+.edit-profile-container {
+    display: grid;
+    grid-template-columns: minmax(0, 200px) auto minmax(0, 200px);
+}
+
+.edit-profile-center {
+    display: flex;
+    flex-direction: column;
+    gap: 35px;
+}
+
+.edit-profile-box {
+    /* display: grid;
+    grid-template-columns: 1fr 1fr; */
+    align-items: flex-start;
+    justify-content: flex-start;
+
+    padding: 20px;
+    padding-left: 40px;
+    gap: 10px;
+    margin-bottom: 30px;
+
+    border: 1px solid #FFFFFF;
+    border-radius: 12px;
+
+    text-align: left;
+    background-color: #FFFFFF;
+
+    width: 100%;
+
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); 
+}
+
+.edit-profile-box-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.edit-section h2 {
+    margin-bottom: 10px;
+}
+
+.edit-section h3 {
+    margin-bottom: 15px;
+    margin-top: 10px;
+}
+
+.page-title {
+    margin-top: 5%;
+}
+
+.page-title h1 {
+    font-size: 50px;
+}
+
+.page-title h2 {
+    font-size: 25px;
+    font-weight: lighter;
+    color: #667085;
+}
+
+.user-projects-grid { 
+    display: grid;
+    grid-template-columns: minmax(0, 200px) auto minmax(0, 200px);
+}
+
+.user-center {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.user-app-box {
+    display: grid;
+    grid-template-rows: auto auto;
+    justify-content: center;
+
+    padding: 20px;
+    row-gap: 10px;
+    /* padding-left: 40px; */
+    /* gap: 10px; */
+    margin-bottom: 30px;
+
+    border: 1px solid #FFFFFF;
+    border-radius: 12px;
+
+    text-align: left;
+    background-color: #FFFFFF;
+
+    width: 100%;
+
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);    
+}
+
+.user-top-columns {
+    display: grid;
+    grid-template-columns: minmax(0,600px) auto minmax(0,600px);
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+    /* border: 1px solid red; */
+}
+
+.user-top-right {
+    justify-self: end;
+}
+
+hr {
+    border: none;
+    border-top: 1px solid black;
+}
+
+.user-top-right h2 {
+    color: #787A7A;
+}
+
+.user-bottom-columns {
+
+    display: flex;
+    flex-direction: row;
+    justify-self: center;
+    align-self: start;
+    align-items: start;
+    gap: 10px;
+}
+
+.project-application-card {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    width: 400px;
+    min-height: 200px;
+    max-height: 300px;
+
+    padding: 20px;
+    box-sizing: border-box;
+
+    background-color: #D9D9D9;
+    border-radius: 12px;
+
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+/* Top title */
+.application-title {
+    font-size: 18px;
+    font-weight: bold;
+
+    margin: 0;
+    padding-right: 35px;
+
+    color: #333333;
+}
+
+/* Top-right button */
+.application-menu-button {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+
+    outline: none;
+    border: none;
+    background-color: transparent;
+
+    font-size: 22px;
+    cursor: pointer;
+}
+
+/* Horizontal divider */
+.application-divider {
+    width: 100%;
+    border: none;
+    border-top: 1px solid #A0A0A0;
+
+    margin: 12px 0;
+}
+
+/* Bottom description */
+.application-description {
+    flex-wrap: wrap;
+    font-size: 15px;
+    color: #555555;
+
+    margin: 0;
+
+    /* white-space: nowrap; */
+    overflow: hidden;
+
+    /* Gradually fade text at the right edge */
+    /* mask-image: linear-gradient(
+        to bottom right,
+        black 75%,
+        transparent 100%
+    ); */
+}
+
+/* Bottom buttons */
+.application-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+
+    margin-top: auto;
+    padding-top: 15px;
+}
+
+.application-buttons button {
+    padding: 7px 16px;
+
+    border: none;
+    border-radius: 6px;
+
+    background-color: #787A7A;
+    color: white;
+
+    cursor: pointer;
+}
+
+.application-buttons button:hover {
+    background-color: #555555;
+}
+
+.project-grid {
+    display: grid;
+    grid-template-columns: 350px auto 250px;
+}
+
+.project-grid-right .user-project-box {
+    margin-top: 30px
+}
+
+.project-grid-left {
+    align-items: flex-start;
+}
+
+.project-grid-right {
+    align-items: flex-start;
+}
+
+.project-title {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    width: 100%;
+}
+
+
+.dropdown-container {
+    align-self: flex-end;
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown-button {
+    padding: 8px 16px;
+
+    background-color: #787A7A;
+    color: white;
+
+    border: none;
+    border-radius: 6px;
+
+    cursor: pointer;
+}
+
+.dropdown-button:hover {
+    background-color: #555555;
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    min-width: 120px;
+
+    margin-top: 5px;
+    padding: 5px;
+
+    background-color: #D9D9D9;
+    border-radius: 8px;
+
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+
+    z-index: 10;
+}
+
+.dropdown-menu button {
+    padding: 10px;
+
+    border: none;
+    background: transparent;
+
+    text-align: left;
+    cursor: pointer;
+}
+
+.dropdown-menu button:hover {
+    background-color: #BDBDBD;
+    border-radius: 5px;
+}
+ 
+
+
+.user-project-box {
+    display: grid;
+    /* grid-template-rows: auto auto; */
+    /* justify-content: center; */
+
+    padding: 20px;
+    row-gap: 10px;
+    /* padding-left: 40px; */
+    /* gap: 10px; */
+    margin-bottom: 30px;
+
+    border: 1px solid #FFFFFF;
+    border-radius: 12px;
+
+    text-align: left;
+    background-color: #FFFFFF;
+
+    width: 100%;
+
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);    
+}
+
+.project-completion {
+    display: flex;
+    flex-direction: row;
+}
+
+.completion-left {
+    justify-self: flex-start;
+}
+
+.completion-right {
+    justify-self: flex-end;
+    margin-left: auto;
+}
+
+
+
+.progress-container {
+    width: 100%;
+    /* justify-self: flex-start; */
+}
+
+.progress-bar {
+    position: relative;
+
+    width: 100%;
+    height: 14px;
+
+    background-color: #C4C4C4;
+    border-radius: 20px;
+
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+
+    background-color: #4CAF50;
+    border-radius: 20px;
+
+    transition: width 0.3s ease;
+}
+
+.milestone-marker {
+    position: absolute;
+    top: 0;
+
+    width: 3px;
+    height: 100%;
+
+    background-color: #333333;
+
+    transform: translateX(-50%);
+    z-index: 1;
+}
+
+.milestone-completions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 10px;
+}
+
+.milestone-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.left-navbar {
+    display: flex;
+    flex-direction: row;
+}
+
+.notifs {
+    justify-self: flex-start;
+}
+
+.notifs-grid {
+    display: grid;
+    grid-template-columns: 200px auto 200px;
+}
+
+.notfis-grid-center {
+    justify-self: flex-start;
+}
+
+.notifs-grid-center .page-title {
+    font-size: 50px;
+}
+
+.skills-checkbox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 10px 12px;
+    margin-right: 10px;
+    margin-top: 10px;
+
+    border: 1px solid #E9F0F5;
+    border-radius: 12px;
+
+    background-color: #FFFFFF;
+    width: fit-content;
+
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+
+    cursor: pointer;
+}
+
+.skills-checkbox input {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+
+    accent-color: #0B2447;
+}
+
+.skills-checkbox span {
+    text-align: center;
+}
+
+
+.create-project-input-2 {
+    width: 75%;
+}
+
+.create-project-input-2 input  {
+    font-size: 15px;
+    letter-spacing: 2px;
+    display: inline-block;
+    text-align: left;
+    padding: 30px;
+    border: 1px solid #EFF2F6;
+    border-radius: 10px;
+    position: relative;
+
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    color: black;
+    width: 100%;
+}
+
+.app-button-2 button {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  display: inline-block;
+  text-align: center;
+  font-weight: bold;
+  padding: 0.7em 2em;
+  border: 3px solid #234E68;
+  border-radius: 5px;
+  position: relative;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.1);
+  color: #234E68;
+  text-decoration: none;
+  transition: 0.3s ease all;
+  z-index: 1;
+}
+
+.app-button-2 button:before {
+  transition: 0.5s all ease;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  right: 50%;
+  bottom: 0;
+  opacity: 0;
+  content: '';
+  background-color: #234E68;
+  z-index: -1;
+}
+
+.app-button-2 button:hover, .app-button-2 button:focus {
+  color: white;
+}
+
+.app-button-2 button:hover:before, .app-button-2 button:focus:before {
+  transition: 0.5s all ease;
+  left: 0;
+  right: 0;
+  opacity: 1;
+}
+
+.app-button-2 button:active {
+  transform: scale(0.9);
+}
